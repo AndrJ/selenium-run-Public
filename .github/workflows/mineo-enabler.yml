@@ -2,7 +2,8 @@ name: mineo-enabler
 
 on:
   schedule:
-    - cron: "47 3 * * 1-5" #JST 12:47
+#    - cron: '47 3 * * 1-5' #JST 12:47 遅延する
+    - cron: '17 5 * * 1-5' #JST 14:17
   workflow_dispatch:
 
 jobs:
