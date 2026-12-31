@@ -1,0 +1,76 @@
+name: _test_mineo
+
+on:
+  schedule:
+#    - cron: '*/30 * * * 1-5' #30分毎に実行
+    - cron: '23,53 * * * 1-5'
+      timezone: 'Asia/Tokyo'
+  workflow_dispatch:
+
+jobs:
+  # 1. 実行すべきか判定する軽量ジョブ
+  check:
+    runs-on: ubuntu-slim
+    permissions:
+      actions: read
+    outputs:
+      should_run: ${{ steps.check_run.outputs.should_run }}
+    steps:
+      - name: Check today's execution status
+        id: check_run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 手動実行（workflow_dispatch）の場合は条件をスキップして実行する
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "Manual dispatch detected. Proceeding..."
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # 日本時間の現在時刻（時）と今日の日付を取得
+          CURRENT_HOUR=$(TZ=Asia/Tokyo date +%H)
+          TODAY_JST=$(TZ=Asia/Tokyo date +%Y-%m-%d)
+          echo "Current JST: $TODAY_JST ${CURRENT_HOUR}時台"
+
+          # 13時前（13未満）なら実行しない
+          if [ "$CURRENT_HOUR" -lt 13 ]; then
+            echo "Before 13:00 JST. Skipping execution."
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # 今日の13:00 (JST) をUTCのISO8601形式に変換（API比較用）
+          TODAY_13_UTC=$(TZ=UTC date -d "TZ=\"Asia/Tokyo\" $TODAY_JST 13:00:00" +"%Y-%m-%dT%H:%M:%SZ")
+          echo "Checking successful runs since: $TODAY_13_UTC (UTC)"
+
+          # 今日の13時以降に「success」で完了した実行の数をカウント
+          SUCCESS_COUNT=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/mineo.yml/runs?status=completed&per_page=20" \
+            --jq "[.workflow_runs[] | select(.conclusion == \"success\" and .run_started_at >= \"$TODAY_13_UTC\")] | length")
+
+          echo "Successful runs today after 13:00 JST: $SUCCESS_COUNT"
+
+          if [ "$SUCCESS_COUNT" -gt 0 ]; then
+            echo "Already succeeded today after 13:00 JST. Exiting."
+            echo "should_run=false" >> $GITHUB_OUTPUT
+          else
+            echo "No successful run yet today after 13:00 JST. Proceeding..."
+            echo "should_run=true" >> $GITHUB_OUTPUT
+          fi
+
+  # 2. 実際の処理を行うジョブ（checkがtrueの時だけ起動）
+  selenium:
+    needs: check
+    if: needs.check.outputs.should_run == 'true'
+    env:
+      UseVPN: false
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+
+    steps:
+      - uses: actions/setup-python@main
+        with:
+          python-version: "*"
