@@ -2,7 +2,7 @@ name: mineo
 
 on:
   schedule:
-#    - cron: "*/30 * * * 1-5" #30分毎に実行
+#    - cron: '*/30 * * * 1-5' #30分毎に実行
     - cron: '23,53 * * * 1-5'
       timezone: 'Asia/Tokyo'
   workflow_dispatch:
