@@ -35,7 +35,7 @@ jobs:
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
-          if [ "$COUNT" -gt 0 ]; then
+          if [ "$COUNT" -gt 10 ]; then
             echo "判定結果: ⏭️ スキップ（本日すでに成功済みのため、有効化は行いませんでした）" >> $GITHUB_STEP_SUMMARY
             exit 0
           fi
