@@ -48,4 +48,5 @@ jobs:
           gh workflow enable "$GITHUB_WORKFLOW"
 
           # 有効化が反映されるまで待機してから即時実行をトリガーしないとエラー
-          gh workflow run "mineo"
+          # || true はenableがスキップされた場合にワークフロー画面（Actionsタブ）でジョブが「失敗（赤いバツ印 ❌）」として記録されないように。
+          gh workflow run "mineo" || true
