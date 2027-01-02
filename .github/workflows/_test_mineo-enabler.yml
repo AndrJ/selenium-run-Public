@@ -24,7 +24,7 @@ jobs:
 
           # mineo.yml の成功履歴を取得し、JSTで今日の日付と一致するものをカウント
           COUNT=$(gh run list \
-            --workflow="mineo" \
+            --workflow=mineo.yml \
             --status=success \
             --limit=20 \
             --json createdAt \
