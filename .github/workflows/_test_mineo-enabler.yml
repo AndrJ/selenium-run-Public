@@ -1,0 +1,46 @@
+name: _test_mineo-enabler
+
+on:
+  schedule:
+#    - cron: '17 14 * * 1-5' # test
+    - cron: '17 14 * * *' # test
+      timezone: 'Asia/Tokyo'
+  workflow_dispatch:
+
+jobs:
+  enabler:
+    runs-on: ubuntu-slim
+
+    permissions:
+      actions: write
+
+    steps:
+      - name: Check today's success (JST) and enable workflow if needed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TODAY_JST=$(TZ='Asia/Tokyo' date +'%Y-%m-%d')
+
+          # mineo.yml の成功履歴を取得し、JSTで今日の日付と一致するものをカウント
+          COUNT=$(gh run list \
+            --workflow=mineo \
+            --status=success \
+            --limit=20 \
+            --json createdAt \
+            --jq "[.[] | select((.createdAt | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
+
+          echo "Today's success count (JST): $COUNT"
+
+          if [ "$COUNT" -gt 0 ]; then
+            echo "mineo.yml は本日(JST)すでに成功しているため、処理をスキップします。"
+            exit 0
+          fi
+
+          echo "mineo.yml は本日(JST)まだ成功していないため、有効化処理を実行します。"
+          gh workflow enable "mineo"
+
+          # In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.
+          gh workflow disable "$GITHUB_WORKFLOW"
+          sleep 3
+          gh workflow enable "$GITHUB_WORKFLOW"
