@@ -20,6 +20,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # ▼ 判定基準のフィールド（startedAt / createdAt / updatedAt から選択）
+          TARGET_FIELD="startedAt"
+
           TODAY_JST=$(TZ='Asia/Tokyo' date +'%Y-%m-%d')
 
           # mineo.yml の成功履歴を取得し、JSTで今日の日付と一致するものをカウント
@@ -27,8 +30,8 @@ jobs:
             --all \
             --workflow=mineo \
             --status=success \
-            --json startedAt \
-            --jq "[.[] | select((.startedAt | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
+            --json "$TARGET_FIELD" \
+            --jq "[.[] | select((.[ \"$TARGET_FIELD\" ] | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
@@ -39,6 +42,10 @@ jobs:
 
           echo "判定結果: ▶️ 有効化を実行しました（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
           gh workflow enable "mineo"
+
+          # 有効化が反映されるまで一瞬待機してから即時実行をトリガー
+          sleep 3
+          gh workflow run "mineo"
 
           # In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.
           gh workflow disable "$GITHUB_WORKFLOW"
