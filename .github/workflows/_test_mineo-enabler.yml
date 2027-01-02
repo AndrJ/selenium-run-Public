@@ -20,9 +20,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # ▼ 判定基準のフィールド（createdAt / startedAt / updatedAt から選択）
-          TARGET_FIELD="startedAt"
-
           TODAY_JST=$(TZ='Asia/Tokyo' date +'%Y-%m-%d')
 
           # mineo.yml の成功履歴を取得し、JSTで今日の日付と一致するものをカウント
@@ -30,8 +27,9 @@ jobs:
             --all \
             --workflow=mineo \
             --status=success \
-            --json "$TARGET_FIELD" \
-            --jq "[.[] | select((.[ \"$TARGET_FIELD\" ] | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
+            # 判定基準のフィールド（createdAt / startedAt / updatedAt から選択）
+            --json startedAt \
+            --jq "[.[][] | select((fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
