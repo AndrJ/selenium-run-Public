@@ -24,10 +24,11 @@ jobs:
 
           # mineo.yml の成功履歴を取得し、JSTで今日の日付と一致するものをカウント
           COUNT=$(gh run list \
-            --workflow=mineo.yml \
+            --all \
+            --workflow=mineo \
             --status=success \
             --json startedAt \
-            --jq "[.[] | select((.createdAt | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
+            --jq "[.[] | select((.startedAt | fromdateiso8601 + 32400 | strftime(\"%Y-%m-%d\")) == \"$TODAY_JST\")] | length")
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
