@@ -40,14 +40,13 @@ jobs:
             exit 0
           fi
 
-          echo "判定結果: ▶️ 有効化と即時実行を実行しました（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
+          echo "判定結果: ▶️ 有効化と即時実行を実行します（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
           gh workflow enable "mineo"
-
-          # 有効化が反映されるまで一瞬待機してから即時実行をトリガー
-          sleep 3
-          gh workflow run "mineo"
 
           # In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.
           gh workflow disable "$GITHUB_WORKFLOW"
           sleep 3
           gh workflow enable "$GITHUB_WORKFLOW"
+
+          # 有効化が反映されるまで待機してから即時実行をトリガーしないとエラー
+          gh workflow run "mineo"
