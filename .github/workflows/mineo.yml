@@ -7,6 +7,13 @@ on:
     - cron: '23,53 * * * *'
       timezone: 'Asia/Tokyo'
   workflow_dispatch:
+    inputs:
+      triggered_by:
+        description: '実行元'
+        required: false
+
+# triggered_by に値が入っている時（cron-job.org等から指定された時）だけタイトルを変更する
+run-name: "${{ inputs.triggered_by != '' && format('mineo Scheduled Task ({0})', inputs.triggered_by) || '' }}"
 
 jobs:
   selenium:
