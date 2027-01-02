@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # ▼ 判定基準のフィールド（startedAt / createdAt / updatedAt から選択）
+          # ▼ 判定基準のフィールド（createdAt / startedAt / updatedAt から選択）
           TARGET_FIELD="startedAt"
 
           TODAY_JST=$(TZ='Asia/Tokyo' date +'%Y-%m-%d')
@@ -35,12 +35,12 @@ jobs:
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
-          if [ "$COUNT" -gt 10 ]; then
+          if [ "$COUNT" -gt 0 ]; then
             echo "判定結果: ⏭️ スキップ（本日すでに成功済みのため、有効化は行いませんでした）" >> $GITHUB_STEP_SUMMARY
             exit 0
           fi
 
-          echo "判定結果: ▶️ 有効化を実行しました（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
+          echo "判定結果: ▶️ 有効化と即時実行を実行しました（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
           gh workflow enable "mineo"
 
           # 有効化が反映されるまで一瞬待機してから即時実行をトリガー
