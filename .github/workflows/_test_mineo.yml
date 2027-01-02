@@ -2,7 +2,8 @@ name: _test_mineo
 
 on:
   schedule:
-    - cron: '19,33 * * * 1-5'
+#    - cron: '19,33 * * * 1-5'
+    - cron: '55 * * * *'
       timezone: 'Asia/Tokyo'
   workflow_dispatch:
 
