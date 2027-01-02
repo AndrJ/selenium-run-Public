@@ -50,4 +50,26 @@ jobs:
           # || true はenableがスキップされた場合にワークフロー画面（Actionsタブ）でジョブが「失敗（赤いバツ印 ❌）」として記録されないように。
           gh workflow run "mineo" &>> $GITHUB_STEP_SUMMARY || true
 
-          gh run cancel --force 53290375248
+
+
+
+
+
+          RUN_IDS=$(gh run list --status queued --json databaseId -q '.[].databaseId')
+
+          if [ -z "$RUN_IDS" ]; then
+            echo "Queued状態のワークフローは見つかりませんでした。"
+            exit 0
+          fi
+
+          for id in $RUN_IDS; do
+            echo "=== 対象RUN_ID: $id ==="
+            
+            echo "1. 強制キャンセルを実行..."
+            gh run cancel --force "$id" || echo "キャンセルをスキップしました（すでに完了済みの可能性）"
+            
+            sleep 3
+            
+            echo "2. 実行履歴を削除..."
+            gh run delete "$id" || echo "ID: $id の削除に失敗しました"
+          done
