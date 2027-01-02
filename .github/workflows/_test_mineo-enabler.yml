@@ -35,13 +35,12 @@ jobs:
 
           echo "Today's success count (JST): $COUNT" >> $GITHUB_STEP_SUMMARY
 
-          if (( COUNT > 0 )); then
+          if (( COUNT )); then
             echo "判定結果: ⏭️ スキップ（本日すでに成功済みのため、有効化は行いませんでした）" >> $GITHUB_STEP_SUMMARY
-            exit 0
+          else
+            echo "判定結果: ▶️ 有効化と即時実行を実行します（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
+            gh workflow enable "mineo"
           fi
-
-          echo "判定結果: ▶️ 有効化と即時実行を実行します（本日未成功のため）" >> $GITHUB_STEP_SUMMARY
-          gh workflow enable "mineo"
 
           # In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.
           gh workflow disable "$GITHUB_WORKFLOW"
