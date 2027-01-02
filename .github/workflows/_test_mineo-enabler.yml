@@ -12,7 +12,7 @@ on:
         required: false
 
 # triggered_by に値が入っている時（cron-job.org等から指定された時）だけタイトルを変更する
-run-name: "${{ inputs.triggered_by != '' && format('mineo - Scheduled Task ({0})', inputs.triggered_by) || '' }}"
+run-name: "${{ inputs.triggered_by != '' && format('{0} - Scheduled Task ({1})', github.workflow, inputs.triggered_by) || '' }}"
 
 jobs:
   enabler:
